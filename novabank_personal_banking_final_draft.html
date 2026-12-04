@@ -1,0 +1,2541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NovaBank — Personal Banking & Transfers</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono for tabular financial figures -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef6ff',
+              100: '#d9eaff',
+              500: '#2563eb',
+              600: '#1d4ed8',
+              700: '#1e40af',
+              900: '#0f172a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-blue-100 selection:text-blue-900 min-h-screen flex flex-col">
+
+  <!-- Top Navigation Header -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center shadow-sm shadow-blue-600/20 text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+          </svg>
+        </div>
+        <div>
+          <span class="font-bold text-lg tracking-tight text-slate-900">Nova<span class="text-blue-600">Bank</span></span>
+          <span class="hidden sm:inline-block ml-2 text-xs font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Personal</span>
+        </div>
+      </div>
+
+      <!-- Header Controls: Privacy Toggle, Reset Demo Data & Profile -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Balance Visibility Toggle -->
+        <button
+          id="togglePrivacyBtn"
+          type="button"
+          title="Show or hide account balances"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200/80 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+        >
+          <svg id="eyeOpenIcon" class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+          </svg>
+          <svg id="eyeClosedIcon" class="w-4 h-4 text-slate-500 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+          </svg>
+          <span id="privacyLabel" class="hidden md:inline">Hide Balances</span>
+        </button>
+
+        <!-- Reset Demo Data Button -->
+        <button
+          id="resetDemoBtn"
+          type="button"
+          title="Restore initial demo balances and activity"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:text-rose-700 hover:bg-rose-50 hover:border-rose-200 border border-slate-200/80 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-rose-500/30"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span class="hidden sm:inline">Reset Demo</span>
+        </button>
+
+        <!-- User Avatar Badge -->
+        <div class="flex items-center gap-2 pl-2 border-l border-slate-200">
+          <div class="w-8 h-8 rounded-full bg-slate-900 text-white text-xs font-semibold flex items-center justify-center">
+            AM
+          </div>
+          <span class="hidden lg:block text-sm font-medium text-slate-700">Alex Morgan</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
+
+    <!-- Welcome & Total Net Liquidity Strip -->
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wider text-blue-600 mb-1">Overview</p>
+        <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">Good morning, Alex</h1>
+        <p class="text-sm text-slate-500 mt-0.5">Manage your everyday spending, high-yield reserves, saving goals, and credit lines.</p>
+      </div>
+      <div class="bg-white border border-slate-200/80 rounded-2xl px-4 py-3 shadow-sm flex flex-wrap items-center justify-between sm:justify-end gap-4 sm:gap-6">
+        <div>
+          <span class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Total Cash Balance</span>
+          <span id="totalCashDisplay" class="font-mono text-lg sm:text-xl font-bold text-slate-900 tracking-tight transition-all duration-200">
+            $16,730.50
+          </span>
+        </div>
+        <div class="h-8 w-px bg-slate-200 hidden sm:block"></div>
+        <div>
+          <span class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Total Credit Owed</span>
+          <span id="totalCreditDisplay" class="font-mono text-lg sm:text-xl font-bold text-amber-600 tracking-tight transition-all duration-200">
+            $1,340.25
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dynamic Account Cards Grid + Open New Account Action -->
+    <section aria-label="Account Balances" class="space-y-4">
+      <div id="accountsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+        <!-- Populated dynamically via JavaScript -->
+      </div>
+
+      <!-- Open New Account Trigger Button -->
+      <div class="pt-1">
+        <button
+          id="openNewAccountBtn"
+          type="button"
+          class="w-full group rounded-2xl border-2 border-dashed border-slate-300/90 hover:border-blue-500 bg-white/70 hover:bg-blue-50/40 px-5 py-4 flex items-center justify-center gap-3 text-slate-600 hover:text-blue-700 shadow-xs transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+        >
+          <span class="w-8 h-8 rounded-xl bg-slate-100 group-hover:bg-blue-600 text-slate-600 group-hover:text-white flex items-center justify-center transition-colors duration-200">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+          </span>
+          <div class="text-left">
+            <span class="block text-sm font-bold tracking-tight">Open New Account</span>
+            <span class="block text-xs text-slate-400 group-hover:text-blue-600/80">Add an Everyday Checking, High-Yield Savings, or Rewards Credit Card</span>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- Fund Transfer & Card Payment Strip -->
+    <section aria-label="Fund Transfers and Card Payments" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 sm:p-7">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5 pb-4 border-b border-slate-100">
+        <div class="flex items-center gap-3">
+          <span class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+            </svg>
+          </span>
+          <div>
+            <h2 id="transferPanelTitle" class="text-lg font-bold text-slate-900">Transfer &amp; Pay</h2>
+            <p id="transferPanelSubtitle" class="text-xs text-slate-500">Move funds between accounts or pay your credit card</p>
+          </div>
+        </div>
+        <!-- Quick-Amount Presets -->
+        <div class="flex items-center gap-1.5 self-start sm:self-auto" role="group" aria-label="Quick amount presets">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mr-1 hidden md:inline">Quick Add:</span>
+          <button type="button" data-preset="50" class="preset-btn py-1.5 px-2.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700 text-xs font-mono font-semibold text-slate-700 transition-colors">
+            +$50
+          </button>
+          <button type="button" data-preset="100" class="preset-btn py-1.5 px-2.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700 text-xs font-mono font-semibold text-slate-700 transition-colors">
+            +$100
+          </button>
+          <button type="button" data-preset="250" class="preset-btn py-1.5 px-2.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700 text-xs font-mono font-semibold text-slate-700 transition-colors">
+            +$250
+          </button>
+          <button type="button" data-preset="500" class="preset-btn py-1.5 px-2.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700 text-xs font-mono font-semibold text-slate-700 transition-colors">
+            +$500
+          </button>
+        </div>
+      </div>
+
+      <form id="transferForm" novalidate class="space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+          <!-- From Account -->
+          <div class="md:col-span-4">
+            <label for="fromAccount" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+              From Account
+            </label>
+            <select
+              id="fromAccount"
+              name="fromAccount"
+              class="w-full rounded-xl border border-slate-300 bg-slate-50/70 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:bg-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all"
+            >
+              <!-- Populated dynamically -->
+            </select>
+            <p id="fromAvailableHint" class="text-xs text-slate-500 mt-1 font-mono">
+              Available: $4,280.50
+            </p>
+          </div>
+
+          <!-- Swap Button -->
+          <div class="md:col-span-1 flex items-center justify-center md:pt-7">
+            <button
+              id="swapAccountsBtn"
+              type="button"
+              aria-label="Swap source and destination accounts"
+              title="Swap From and To accounts"
+              class="group inline-flex items-center justify-center gap-1.5 px-3 py-2 md:p-2.5 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-600 hover:text-blue-600 border border-slate-200 hover:border-blue-200 text-xs font-medium transition-all duration-200 active:scale-95"
+            >
+              <svg id="swapIcon" class="w-4 h-4 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+              </svg>
+              <span class="md:hidden">Swap Accounts</span>
+            </button>
+          </div>
+
+          <!-- To Account -->
+          <div class="md:col-span-4">
+            <label for="toAccount" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+              To Account
+            </label>
+            <select
+              id="toAccount"
+              name="toAccount"
+              class="w-full rounded-xl border border-slate-300 bg-slate-50/70 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:bg-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all"
+            >
+              <!-- Populated dynamically -->
+            </select>
+            <p id="toAccountHint" class="text-xs text-slate-500 mt-1 font-mono hidden">
+              <!-- Populated when destination is a credit card -->
+            </p>
+          </div>
+
+          <!-- Amount Input -->
+          <div class="md:col-span-3">
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="transferAmount" class="block text-xs font-semibold uppercase tracking-wider text-slate-500">
+                Amount (USD)
+              </label>
+              <button
+                id="transferMaxBtn"
+                type="button"
+                class="text-xs font-semibold text-blue-600 hover:text-blue-800 transition-colors"
+              >
+                Transfer Max
+              </button>
+            </div>
+            <div class="relative">
+              <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 font-mono text-base font-semibold">
+                $
+              </span>
+              <input
+                id="transferAmount"
+                name="transferAmount"
+                type="number"
+                inputmode="decimal"
+                step="0.01"
+                min="0.01"
+                placeholder="0.00"
+                class="w-full rounded-xl border border-slate-300 bg-white pl-8 pr-4 py-2 font-mono text-base font-semibold text-slate-900 placeholder:text-slate-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Row: Optional Memo + Submit CTA -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end pt-1">
+          <div class="md:col-span-8">
+            <label for="transferMemo" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+              Memo <span class="font-normal lowercase text-slate-400">(optional)</span>
+            </label>
+            <input
+              id="transferMemo"
+              name="transferMemo"
+              type="text"
+              maxlength="48"
+              placeholder="e.g., Monthly savings reserve, Statement payment"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all"
+            />
+          </div>
+          <div class="md:col-span-4">
+            <button
+              id="submitTransferBtn"
+              type="submit"
+              class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold text-sm shadow-sm shadow-blue-600/25 transition-all duration-150 flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+            >
+              <span id="submitTransferLabel">Complete Transfer</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Inline Validation & Feedback Banner -->
+        <div id="formFeedback" role="alert" aria-live="polite" class="hidden rounded-xl px-3.5 py-2.5 text-xs font-medium flex items-start gap-2">
+          <!-- Dynamically populated -->
+        </div>
+      </form>
+    </section>
+
+    <!-- Side-by-Side Ledger & Saving Goals Row -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Live Transaction History Log (Left 7 Columns on Desktop) -->
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 sm:p-7 flex flex-col">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-lg font-bold text-slate-900">Transaction Activity</h2>
+              <span id="txCountBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
+                6
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">Real-time ledger of transfers, goal allocations, and account activity</p>
+          </div>
+
+          <!-- Filter Pills -->
+          <div class="inline-flex flex-wrap rounded-xl bg-slate-100 p-1 self-start sm:self-auto gap-0.5" role="tablist" aria-label="Filter transactions">
+            <button type="button" data-filter="all" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition-all">
+              All
+            </button>
+            <button type="button" data-filter="transfer" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
+              Transfers
+            </button>
+            <button type="button" data-filter="checking" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
+              Checking
+            </button>
+            <button type="button" data-filter="savings" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
+              Savings
+            </button>
+            <button type="button" data-filter="credit" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
+              Credit Card
+            </button>
+          </div>
+        </div>
+
+        <!-- Transaction List Container -->
+        <div id="transactionList" class="divide-y divide-slate-100 max-h-[540px] overflow-y-auto pr-1 -mr-1 space-y-0.5">
+          <!-- Populated dynamically via JavaScript -->
+        </div>
+
+        <!-- Empty State (Shown if a filter matches 0 items) -->
+        <div id="emptyTransactionsState" class="hidden py-12 text-center">
+          <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+          </div>
+          <p class="text-sm font-semibold text-slate-700">No matching activity</p>
+          <p class="text-xs text-slate-500 mt-1">Try selecting a different filter or initiate a new transfer.</p>
+        </div>
+      </div>
+
+      <!-- Saving Goals Widget (Right 5 Columns on Desktop, Directly Next to Transaction History) -->
+      <div id="savingGoalsWidget" class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 sm:p-7 flex flex-col">
+        <!-- Widget Header -->
+        <div class="flex items-start justify-between gap-3 mb-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-200/70 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </span>
+              <h2 class="text-lg font-bold text-slate-900">Saving Goals</h2>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">Disperse funds from your savings to hit milestones</p>
+          </div>
+
+          <button
+            id="openNewGoalModalBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-xs font-semibold shadow-sm shadow-emerald-600/20 transition-all shrink-0 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>New Goal</span>
+          </button>
+        </div>
+
+        <!-- Source Savings Account Selector & Unallocated Pool Summary -->
+        <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5 mb-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="goalSourceAccount" class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 shrink-0">
+              Funding Source
+            </label>
+            <select
+              id="goalSourceAccount"
+              aria-label="Select source savings account"
+              class="max-w-[210px] rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-800 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+            >
+              <!-- Populated dynamically with Savings accounts -->
+            </select>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200/70">
+            <div>
+              <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Savings Bal</span>
+              <span id="goalTotalSavingsDisplay" class="font-mono text-xs sm:text-sm font-bold text-slate-900">$12,450.00</span>
+            </div>
+            <div>
+              <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">In Goals</span>
+              <span id="goalAllocatedDisplay" class="font-mono text-xs sm:text-sm font-bold text-blue-600">$4,450.00</span>
+            </div>
+            <div class="text-right">
+              <span class="block text-[10px] font-semibold uppercase tracking-wider text-emerald-600">Unallocated</span>
+              <span id="goalUnallocatedDisplay" class="font-mono text-xs sm:text-sm font-bold text-emerald-700">$8,000.00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inline Feedback for Saving Goals -->
+        <div id="goalsFeedback" role="alert" aria-live="polite" class="hidden mb-3 rounded-xl px-3 py-2 text-xs font-medium flex items-start gap-2"></div>
+
+        <!-- Saving Goals List -->
+        <div id="savingGoalsList" class="space-y-3.5 max-h-[430px] overflow-y-auto pr-1 -mr-1">
+          <!-- Populated dynamically via JavaScript -->
+        </div>
+
+        <!-- Empty State when no goals exist -->
+        <div id="emptyGoalsState" class="hidden py-10 text-center border-2 border-dashed border-slate-200 rounded-xl">
+          <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-2.5">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </div>
+          <p class="text-sm font-semibold text-slate-800">No saving goals yet</p>
+          <p class="text-xs text-slate-500 mt-1 max-w-[240px] mx-auto">Create a target goal and disperse funds from your savings account.</p>
+          <button
+            type="button"
+            id="emptyCreateGoalBtn"
+            class="mt-3 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors"
+          >
+            + Create First Goal
+          </button>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Create New Saving Goal Modal (Prompts for Goal Title & Target Amount) -->
+  <div
+    id="newGoalModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="goalModalTitle"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6"
+  >
+    <!-- Backdrop -->
+    <div id="goalModalBackdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"></div>
+
+    <!-- Modal Card -->
+    <div class="relative z-10 w-full max-w-md rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden">
+      <div class="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-600">Savings Target</span>
+          <h2 id="goalModalTitle" class="text-lg font-bold text-slate-900">Create a New Saving Goal</h2>
+        </div>
+        <button
+          id="closeGoalModalBtn"
+          type="button"
+          aria-label="Close goal modal"
+          class="w-8 h-8 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition-colors"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="newGoalForm" novalidate class="p-6 space-y-4">
+        <!-- Prompt 1: Goal Title -->
+        <div>
+          <label for="goalTitleInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+            Goal Title
+          </label>
+          <input
+            id="goalTitleInput"
+            type="text"
+            maxlength="36"
+            required
+            placeholder="e.g., Emergency Fund, Japan Trip, New Car"
+            class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+          />
+          <!-- Quick Title Suggestions -->
+          <div class="flex flex-wrap gap-1.5 mt-2">
+            <button type="button" data-goal-suggestion="Emergency Fund" class="goal-suggestion-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-[11px] font-medium text-slate-600 transition-colors">
+              Emergency Fund
+            </button>
+            <button type="button" data-goal-suggestion="Vacation Trip" class="goal-suggestion-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-[11px] font-medium text-slate-600 transition-colors">
+              Vacation Trip
+            </button>
+            <button type="button" data-goal-suggestion="Home Down Payment" class="goal-suggestion-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-[11px] font-medium text-slate-600 transition-colors">
+              Home Down Payment
+            </button>
+          </div>
+        </div>
+
+        <!-- Prompt 2: Target Amount to Save Up -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="goalTargetInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500">
+              How much money needs to be saved up?
+            </label>
+          </div>
+          <div class="relative">
+            <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 font-mono text-base font-semibold">
+              $
+            </span>
+            <input
+              id="goalTargetInput"
+              type="number"
+              inputmode="decimal"
+              step="0.01"
+              min="1"
+              required
+              placeholder="2500.00"
+              class="w-full rounded-xl border border-slate-300 bg-white pl-8 pr-4 py-2.5 font-mono text-base font-semibold text-slate-900 placeholder:text-slate-300 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+            />
+          </div>
+        </div>
+
+        <!-- Optional Initial Disperse from Unallocated Savings -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="goalInitialDisperseInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Initial Allocation from Savings <span class="font-normal lowercase text-slate-400">(optional)</span>
+            </label>
+            <span id="goalModalUnallocatedHint" class="text-[11px] font-mono text-emerald-600 font-semibold">
+              $8,000.00 avail
+            </span>
+          </div>
+          <div class="relative">
+            <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 font-mono text-sm font-semibold">
+              $
+            </span>
+            <input
+              id="goalInitialDisperseInput"
+              type="number"
+              inputmode="decimal"
+              step="0.01"
+              min="0"
+              value="0.00"
+              placeholder="0.00"
+              class="w-full rounded-xl border border-slate-300 bg-white pl-8 pr-4 py-2 font-mono text-sm font-semibold text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+            />
+          </div>
+        </div>
+
+        <!-- Modal Error Message -->
+        <div id="goalModalFeedback" role="alert" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-medium text-rose-700"></div>
+
+        <!-- Modal Footer -->
+        <div class="pt-2 flex items-center justify-end gap-2.5 border-t border-slate-100">
+          <button
+            id="cancelGoalModalBtn"
+            type="button"
+            class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 transition-colors"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm shadow-emerald-600/20 transition-colors"
+          >
+            Create Goal
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Open New Account Interactive Modal -->
+  <div
+    id="newAccountModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6"
+  >
+    <!-- Backdrop -->
+    <div id="modalBackdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"></div>
+
+    <!-- Modal Card -->
+    <div class="relative z-10 w-full max-w-lg rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden animate-[fadeIn_0.18s_ease-out]">
+      <!-- Modal Header -->
+      <div class="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-blue-600">Account Origination</span>
+          <h2 id="modalTitle" class="text-lg font-bold text-slate-900">Open a New NovaBank Account</h2>
+        </div>
+        <button
+          id="closeModalBtn"
+          type="button"
+          aria-label="Close modal"
+          class="w-8 h-8 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition-colors"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Form Body -->
+      <form id="newAccountForm" novalidate class="p-6 space-y-5">
+        <!-- Step 1: Account Type Selection Cards -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2.5">
+            1. Choose Account Type
+          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" role="radiogroup" aria-label="Account type">
+            <!-- Checking Option -->
+            <button
+              type="button"
+              data-account-type="checking"
+              class="account-type-option text-left p-3.5 rounded-xl border-2 border-blue-600 bg-blue-50/60 transition-all focus:outline-none"
+            >
+              <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center mb-2.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                </svg>
+              </div>
+              <p class="text-xs font-bold text-slate-900">Checking</p>
+              <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">Everyday spending, $0 fee</p>
+            </button>
+
+            <!-- Savings Option -->
+            <button
+              type="button"
+              data-account-type="savings"
+              class="account-type-option text-left p-3.5 rounded-xl border-2 border-slate-200 hover:border-slate-300 bg-white transition-all focus:outline-none"
+            >
+              <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center mb-2.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <p class="text-xs font-bold text-slate-900">Savings</p>
+              <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">High-Yield 4.35% APY</p>
+            </button>
+
+            <!-- Credit Card Option -->
+            <button
+              type="button"
+              data-account-type="credit"
+              class="account-type-option text-left p-3.5 rounded-xl border-2 border-slate-200 hover:border-slate-300 bg-white transition-all focus:outline-none"
+            >
+              <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center mb-2.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                </svg>
+              </div>
+              <p class="text-xs font-bold text-slate-900">Credit Card</p>
+              <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">1.5% Cash Back Rewards</p>
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 2: Account Configuration -->
+        <div class="space-y-4 pt-1">
+          <div>
+            <label for="newAccountName" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+              2. Account Nickname
+            </label>
+            <input
+              id="newAccountName"
+              type="text"
+              maxlength="32"
+              required
+              value="Secondary Checking"
+              placeholder="e.g., Vacation Savings, Everyday Checking"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+            />
+          </div>
+
+          <!-- Initial Deposit Field (Shown for Checking & Savings) -->
+          <div id="initialDepositGroup">
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="initialDepositInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500">
+                3. Initial Opening Deposit (Optional)
+              </label>
+              <span class="text-[11px] text-slate-400 font-mono">Max $10,000.00</span>
+            </div>
+            <div class="relative">
+              <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 font-mono text-sm font-semibold">
+                $
+              </span>
+              <input
+                id="initialDepositInput"
+                type="number"
+                inputmode="decimal"
+                step="0.01"
+                min="0"
+                max="10000"
+                value="0.00"
+                placeholder="0.00"
+                class="w-full rounded-xl border border-slate-300 bg-white pl-8 pr-4 py-2.5 font-mono text-sm font-semibold text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              />
+            </div>
+          </div>
+
+          <!-- Requested Credit Limit Field (Shown for Credit Card) -->
+          <div id="creditLimitGroup" class="hidden">
+            <label for="creditLimitSelect" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+              3. Requested Credit Limit
+            </label>
+            <select
+              id="creditLimitSelect"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 font-mono text-sm font-semibold text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+            >
+              <option value="2500">$2,500.00 Credit Line</option>
+              <option value="5000" selected>$5,000.00 Credit Line</option>
+              <option value="10000">$10,000.00 Platinum Credit Line</option>
+            </select>
+            <p class="text-[11px] text-slate-500 mt-1">Starts with a $0.00 balance and full available credit.</p>
+          </div>
+        </div>
+
+        <!-- Modal Inline Error Message -->
+        <div id="modalFeedback" role="alert" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-medium text-rose-700"></div>
+
+        <!-- Modal Footer Actions -->
+        <div class="pt-2 flex items-center justify-end gap-2.5 border-t border-slate-100">
+          <button
+            id="cancelModalBtn"
+            type="button"
+            class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 transition-colors"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm shadow-blue-600/20 transition-colors"
+          >
+            Create Account
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Floating Toast Notification (Non-blocking feedback) -->
+  <div
+    id="toastNotification"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300 ease-out max-w-sm w-full"
+  >
+    <div class="bg-slate-900 text-white rounded-2xl shadow-xl border border-slate-700/80 px-4 py-3.5 flex items-center gap-3">
+      <div id="toastIcon" class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+      </div>
+      <div class="min-w-0 flex-1">
+        <p id="toastTitle" class="text-sm font-semibold text-white truncate">Transfer Completed</p>
+        <p id="toastMessage" class="text-xs text-slate-300 truncate">$250.00 moved to Savings</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Logic -->
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================================
+      // 1. INITIAL DEMO STATE & MULTI-ACCOUNT STORAGE
+      // =========================================================================
+      const STORAGE_KEY = 'novabank_multi_state_v3';
+
+      const getInitialDemoState = () => {
+        const now = Date.now();
+        const hour = 3600 * 1000;
+        const day = 24 * hour;
+
+        return {
+          accounts: [
+            {
+              id: 'chk-1',
+              type: 'checking',
+              name: 'Everyday Checking',
+              number: '•••• 4829',
+              balance: 4280.50,
+              meta: 'No monthly fee'
+            },
+            {
+              id: 'sav-1',
+              type: 'savings',
+              name: 'High-Yield Savings',
+              number: '•••• 9104',
+              balance: 12450.00,
+              meta: '4.35% APY'
+            },
+            {
+              id: 'cc-1',
+              type: 'credit',
+              name: 'Nova Rewards Credit Card',
+              number: '•••• 7731',
+              balance: 1340.25,
+              creditLimit: 5000.00,
+              meta: '1.5% Cash Back'
+            }
+          ],
+          selectedGoalSourceId: 'sav-1',
+          savingGoals: [
+            {
+              id: 'goal-1',
+              title: '6-Month Emergency Fund',
+              targetAmount: 10000.00,
+              savedAmount: 3250.00,
+              sourceAccountId: 'sav-1',
+              createdAt: now - 14 * day
+            },
+            {
+              id: 'goal-2',
+              title: 'Kyoto Autumn Vacation',
+              targetAmount: 3000.00,
+              savedAmount: 1200.00,
+              sourceAccountId: 'sav-1',
+              createdAt: now - 7 * day
+            }
+          ],
+          hideBalances: false,
+          activeFilter: 'all',
+          transactions: [
+            {
+              id: 'tx-106',
+              category: 'transfer',
+              fromId: 'chk-1',
+              toId: 'cc-1',
+              accountTypes: ['checking', 'credit'],
+              title: 'Card Payment: Checking → Nova Rewards',
+              memo: 'Mid-cycle balance paydown',
+              amount: 450.00,
+              timestamp: now - 1.5 * hour,
+              status: 'Completed'
+            },
+            {
+              id: 'tx-105',
+              category: 'transfer',
+              fromId: 'chk-1',
+              toId: 'sav-1',
+              accountTypes: ['checking', 'savings'],
+              title: 'Transfer: Checking → Savings',
+              memo: 'Automated weekly reserve',
+              amount: 350.00,
+              timestamp: now - 6 * hour,
+              status: 'Completed'
+            },
+            {
+              id: 'tx-104',
+              category: 'deposit',
+              accountId: 'chk-1',
+              accountTypes: ['checking'],
+              title: 'Direct Deposit — Payroll',
+              memo: 'Acme Corp Bi-Weekly',
+              amount: 2840.00,
+              direction: 'in',
+              timestamp: now - 1.5 * day,
+              status: 'Completed'
+            },
+            {
+              id: 'tx-103',
+              category: 'card_purchase',
+              accountId: 'cc-1',
+              accountTypes: ['credit'],
+              title: 'Delta Air Lines',
+              memo: 'Nova Rewards •••• 7731',
+              amount: 412.80,
+              direction: 'out',
+              timestamp: now - 2.2 * day,
+              status: 'Posted'
+            },
+            {
+              id: 'tx-102',
+              category: 'interest',
+              accountId: 'sav-1',
+              accountTypes: ['savings'],
+              title: 'Monthly Interest Payout',
+              memo: '4.35% APY Yield Credit',
+              amount: 44.18,
+              direction: 'in',
+              timestamp: now - 3 * day,
+              status: 'Completed'
+            },
+            {
+              id: 'tx-101',
+              category: 'payment',
+              accountId: 'chk-1',
+              accountTypes: ['checking'],
+              title: 'Whole Foods Market',
+              memo: 'Debit Card •••• 4829',
+              amount: 118.45,
+              direction: 'out',
+              timestamp: now - 4 * day,
+              status: 'Completed'
+            }
+          ]
+        };
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return getInitialDemoState();
+          const parsed = JSON.parse(raw);
+          if (
+            parsed &&
+            Array.isArray(parsed.accounts) &&
+            parsed.accounts.length >= 2 &&
+            Array.isArray(parsed.transactions)
+          ) {
+            if (!Array.isArray(parsed.savingGoals)) {
+              parsed.savingGoals = [];
+            }
+            if (!parsed.selectedGoalSourceId) {
+              const firstSav = parsed.accounts.find((a) => a.type === 'savings');
+              parsed.selectedGoalSourceId = firstSav ? firstSav.id : '';
+            }
+            return parsed;
+          }
+        } catch (err) {
+          console.warn('Could not load saved banking state, restoring defaults.', err);
+        }
+        return getInitialDemoState();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.warn('Unable to persist state to localStorage.', err);
+        }
+      }
+
+      let state = loadState();
+      let swapRotation = 0;
+      let toastTimeout = null;
+      let selectedNewAccountType = 'checking';
+
+      // =========================================================================
+      // 2. DOM ELEMENT REFERENCES
+      // =========================================================================
+      const els = {
+        totalCashDisplay: document.getElementById('totalCashDisplay'),
+        totalCreditDisplay: document.getElementById('totalCreditDisplay'),
+        accountsGrid: document.getElementById('accountsGrid'),
+
+        togglePrivacyBtn: document.getElementById('togglePrivacyBtn'),
+        eyeOpenIcon: document.getElementById('eyeOpenIcon'),
+        eyeClosedIcon: document.getElementById('eyeClosedIcon'),
+        privacyLabel: document.getElementById('privacyLabel'),
+        resetDemoBtn: document.getElementById('resetDemoBtn'),
+
+        transferPanelTitle: document.getElementById('transferPanelTitle'),
+        transferPanelSubtitle: document.getElementById('transferPanelSubtitle'),
+        transferForm: document.getElementById('transferForm'),
+        fromAccount: document.getElementById('fromAccount'),
+        toAccount: document.getElementById('toAccount'),
+        fromAvailableHint: document.getElementById('fromAvailableHint'),
+        toAccountHint: document.getElementById('toAccountHint'),
+        swapAccountsBtn: document.getElementById('swapAccountsBtn'),
+        swapIcon: document.getElementById('swapIcon'),
+        transferAmount: document.getElementById('transferAmount'),
+        transferMaxBtn: document.getElementById('transferMaxBtn'),
+        transferMemo: document.getElementById('transferMemo'),
+        formFeedback: document.getElementById('formFeedback'),
+        submitTransferLabel: document.getElementById('submitTransferLabel'),
+
+        transactionList: document.getElementById('transactionList'),
+        emptyTransactionsState: document.getElementById('emptyTransactionsState'),
+        txCountBadge: document.getElementById('txCountBadge'),
+
+        // Saving Goals Elements
+        openNewGoalModalBtn: document.getElementById('openNewGoalModalBtn'),
+        emptyCreateGoalBtn: document.getElementById('emptyCreateGoalBtn'),
+        goalSourceAccount: document.getElementById('goalSourceAccount'),
+        goalTotalSavingsDisplay: document.getElementById('goalTotalSavingsDisplay'),
+        goalAllocatedDisplay: document.getElementById('goalAllocatedDisplay'),
+        goalUnallocatedDisplay: document.getElementById('goalUnallocatedDisplay'),
+        goalsFeedback: document.getElementById('goalsFeedback'),
+        savingGoalsList: document.getElementById('savingGoalsList'),
+        emptyGoalsState: document.getElementById('emptyGoalsState'),
+
+        // New Goal Modal Elements
+        newGoalModal: document.getElementById('newGoalModal'),
+        goalModalBackdrop: document.getElementById('goalModalBackdrop'),
+        closeGoalModalBtn: document.getElementById('closeGoalModalBtn'),
+        cancelGoalModalBtn: document.getElementById('cancelGoalModalBtn'),
+        newGoalForm: document.getElementById('newGoalForm'),
+        goalTitleInput: document.getElementById('goalTitleInput'),
+        goalTargetInput: document.getElementById('goalTargetInput'),
+        goalInitialDisperseInput: document.getElementById('goalInitialDisperseInput'),
+        goalModalUnallocatedHint: document.getElementById('goalModalUnallocatedHint'),
+        goalModalFeedback: document.getElementById('goalModalFeedback'),
+
+        // New Account Modal Elements
+        openNewAccountBtn: document.getElementById('openNewAccountBtn'),
+        newAccountModal: document.getElementById('newAccountModal'),
+        modalBackdrop: document.getElementById('modalBackdrop'),
+        closeModalBtn: document.getElementById('closeModalBtn'),
+        cancelModalBtn: document.getElementById('cancelModalBtn'),
+        newAccountForm: document.getElementById('newAccountForm'),
+        newAccountName: document.getElementById('newAccountName'),
+        initialDepositGroup: document.getElementById('initialDepositGroup'),
+        initialDepositInput: document.getElementById('initialDepositInput'),
+        creditLimitGroup: document.getElementById('creditLimitGroup'),
+        creditLimitSelect: document.getElementById('creditLimitSelect'),
+        modalFeedback: document.getElementById('modalFeedback'),
+
+        // Toast Elements
+        toastNotification: document.getElementById('toastNotification'),
+        toastTitle: document.getElementById('toastTitle'),
+        toastMessage: document.getElementById('toastMessage')
+      };
+
+      // =========================================================================
+      // 3. FORMATTING & ACCOUNT / SAVINGS GOAL HELPERS
+      // =========================================================================
+      const usdFormatter = new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+
+      function formatCurrency(amount, mask = false) {
+        if (mask) return '••••••••';
+        return usdFormatter.format(amount);
+      }
+
+      function roundCents(num) {
+        return Math.round((num + Number.EPSILON) * 100) / 100;
+      }
+
+      function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+      }
+
+      function getAccountById(id) {
+        return state.accounts.find((acc) => acc.id === id) || null;
+      }
+
+      function getSavingsAccounts() {
+        return state.accounts.filter((acc) => acc.type === 'savings');
+      }
+
+      function getActiveGoalSourceAccount() {
+        const savingsAccounts = getSavingsAccounts();
+        if (savingsAccounts.length === 0) return null;
+        const selected = savingsAccounts.find((a) => a.id === state.selectedGoalSourceId);
+        if (selected) return selected;
+        state.selectedGoalSourceId = savingsAccounts[0].id;
+        return savingsAccounts[0];
+      }
+
+      function getSavingsAllocationStats(savingsAccountId) {
+        const savAcc = getAccountById(savingsAccountId);
+        const totalSavings = savAcc ? roundCents(savAcc.balance) : 0;
+        const allocated = roundCents(
+          state.savingGoals
+            .filter((g) => (g.sourceAccountId || 'sav-1') === savingsAccountId)
+            .reduce((sum, g) => sum + (g.savedAmount || 0), 0)
+        );
+        const unallocated = roundCents(Math.max(0, totalSavings - allocated));
+        return { totalSavings, allocated, unallocated };
+      }
+
+      function getAvailableFunds(acc) {
+        if (!acc) return 0;
+        if (acc.type === 'credit') {
+          return roundCents(Math.max(0, (acc.creditLimit || 0) - acc.balance));
+        }
+        return roundCents(acc.balance);
+      }
+
+      function generateMaskedNumber() {
+        const existing = new Set(state.accounts.map((a) => a.number));
+        let candidate = '';
+        do {
+          const digits = Math.floor(1000 + Math.random() * 9000);
+          candidate = `•••• ${digits}`;
+        } while (existing.has(candidate));
+        return candidate;
+      }
+
+      function formatTimestamp(ts) {
+        const date = new Date(ts);
+        const now = new Date();
+        const isToday = date.toDateString() === now.toDateString();
+
+        const yesterday = new Date(now);
+        yesterday.setDate(now.getDate() - 1);
+        const isYesterday = date.toDateString() === yesterday.toDateString();
+
+        const timeStr = date.toLocaleTimeString('en-US', {
+          hour: 'numeric',
+          minute: '2-digit'
+        });
+
+        if (isToday) return `Today, ${timeStr}`;
+        if (isYesterday) return `Yesterday, ${timeStr}`;
+
+        const dateStr = date.toLocaleDateString('en-US', {
+          month: 'short',
+          day: 'numeric',
+          year: date.getFullYear() !== now.getFullYear() ? 'numeric' : undefined
+        });
+        return `${dateStr} • ${timeStr}`;
+      }
+
+      // =========================================================================
+      // 4. UI FEEDBACK & ANIMATIONS
+      // =========================================================================
+      function showFormFeedback(type, message) {
+        els.formFeedback.classList.remove(
+          'hidden',
+          'bg-rose-50',
+          'text-rose-700',
+          'border',
+          'border-rose-200',
+          'bg-emerald-50',
+          'text-emerald-700',
+          'border-emerald-200'
+        );
+
+        if (type === 'error') {
+          els.formFeedback.classList.add('bg-rose-50', 'text-rose-700', 'border', 'border-rose-200');
+          els.formFeedback.innerHTML = `
+            <svg class="w-4 h-4 shrink-0 mt-0.5 text-rose-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>${message}</span>
+          `;
+        } else {
+          els.formFeedback.classList.add('bg-emerald-50', 'text-emerald-700', 'border', 'border-emerald-200');
+          els.formFeedback.innerHTML = `
+            <svg class="w-4 h-4 shrink-0 mt-0.5 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>${message}</span>
+          `;
+        }
+      }
+
+      function clearFormFeedback() {
+        els.formFeedback.classList.add('hidden');
+        els.formFeedback.innerHTML = '';
+      }
+
+      function showGoalsFeedback(type, message) {
+        els.goalsFeedback.classList.remove(
+          'hidden',
+          'bg-rose-50',
+          'text-rose-700',
+          'border',
+          'border-rose-200',
+          'bg-emerald-50',
+          'text-emerald-700',
+          'border-emerald-200'
+        );
+
+        if (type === 'error') {
+          els.goalsFeedback.classList.add('bg-rose-50', 'text-rose-700', 'border', 'border-rose-200');
+          els.goalsFeedback.innerHTML = `
+            <svg class="w-4 h-4 shrink-0 mt-0.5 text-rose-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>${message}</span>
+          `;
+        } else {
+          els.goalsFeedback.classList.add('bg-emerald-50', 'text-emerald-700', 'border', 'border-emerald-200');
+          els.goalsFeedback.innerHTML = `
+            <svg class="w-4 h-4 shrink-0 mt-0.5 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>${message}</span>
+          `;
+        }
+      }
+
+      function clearGoalsFeedback() {
+        els.goalsFeedback.classList.add('hidden');
+        els.goalsFeedback.innerHTML = '';
+      }
+
+      function showToast(title, message) {
+        els.toastTitle.textContent = title;
+        els.toastMessage.textContent = message;
+
+        els.toastNotification.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+        els.toastNotification.classList.add('translate-y-0', 'opacity-100');
+
+        if (toastTimeout) clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          els.toastNotification.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+          els.toastNotification.classList.remove('translate-y-0', 'opacity-100');
+        }, 3600);
+      }
+
+      function pulseAccountCard(accountId) {
+        const card = document.querySelector(`[data-card-id="${accountId}"]`);
+        if (!card) return;
+        card.classList.add('ring-2', 'ring-blue-500', 'scale-[1.01]');
+        setTimeout(() => {
+          card.classList.remove('ring-2', 'ring-blue-500', 'scale-[1.01]');
+        }, 550);
+      }
+
+      // =========================================================================
+      // 5. RENDER ACCOUNT CARDS & HEADER TOTALS
+      // =========================================================================
+      function renderHeaderSummary() {
+        const masked = state.hideBalances;
+        let totalCash = 0;
+        let totalCredit = 0;
+
+        state.accounts.forEach((acc) => {
+          if (acc.type === 'credit') {
+            totalCredit = roundCents(totalCredit + acc.balance);
+          } else {
+            totalCash = roundCents(totalCash + acc.balance);
+          }
+        });
+
+        els.totalCashDisplay.textContent = formatCurrency(totalCash, masked);
+        els.totalCreditDisplay.textContent = formatCurrency(totalCredit, masked);
+
+        if (masked) {
+          els.eyeOpenIcon.classList.add('hidden');
+          els.eyeClosedIcon.classList.remove('hidden');
+          els.privacyLabel.textContent = 'Show Balances';
+        } else {
+          els.eyeOpenIcon.classList.remove('hidden');
+          els.eyeClosedIcon.classList.add('hidden');
+          els.privacyLabel.textContent = 'Hide Balances';
+        }
+      }
+
+      function renderAccountCards() {
+        const masked = state.hideBalances;
+
+        els.accountsGrid.innerHTML = state.accounts
+          .map((acc) => {
+            if (acc.type === 'checking') {
+              return `
+                <div data-card-id="${acc.id}" class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white p-6 shadow-lg shadow-slate-900/10 border border-slate-800 flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5">
+                  <div class="pointer-events-none absolute -right-12 -top-12 w-44 h-44 rounded-full bg-blue-500/15 blur-2xl"></div>
+
+                  <div class="flex items-start justify-between gap-3 relative z-10">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-blue-500/20 text-blue-300 border border-blue-400/20 shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                        </svg>
+                      </span>
+                      <div class="min-w-0">
+                        <h2 class="text-base font-semibold text-white truncate">${escapeHtml(acc.name)}</h2>
+                        <p class="text-xs text-slate-400 font-mono">${escapeHtml(acc.number)}</p>
+                      </div>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-400/20 shrink-0">
+                      <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                      Checking
+                    </span>
+                  </div>
+
+                  <div class="mt-6 relative z-10">
+                    <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Available Balance</p>
+                    <p class="mt-1 font-mono text-3xl font-bold tracking-tight text-white">
+                      ${formatCurrency(acc.balance, masked)}
+                    </p>
+                  </div>
+
+                  <div class="mt-6 pt-4 border-t border-slate-700/70 flex items-center justify-between text-xs text-slate-400 relative z-10">
+                    <span>${escapeHtml(acc.meta || 'FDIC Insured')}</span>
+                    <button
+                      type="button"
+                      data-quick-action="from"
+                      data-account-id="${acc.id}"
+                      class="card-quick-btn text-blue-300 hover:text-white font-medium inline-flex items-center gap-1 transition-colors"
+                    >
+                      Transfer
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              `;
+            }
+
+            if (acc.type === 'savings') {
+              const { allocated, unallocated } = getSavingsAllocationStats(acc.id);
+              return `
+                <div data-card-id="${acc.id}" class="relative overflow-hidden rounded-2xl bg-white text-slate-900 p-6 shadow-sm border border-slate-200/90 flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5">
+                  <div class="pointer-events-none absolute -right-12 -top-12 w-44 h-44 rounded-full bg-emerald-500/10 blur-2xl"></div>
+
+                  <div class="flex items-start justify-between gap-3 relative z-10">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200/80 shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                      </span>
+                      <div class="min-w-0">
+                        <h2 class="text-base font-semibold text-slate-900 truncate">${escapeHtml(acc.name)}</h2>
+                        <p class="text-xs text-slate-500 font-mono">${escapeHtml(acc.number)}</p>
+                      </div>
+                    </div>
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80 shrink-0">
+                      ${escapeHtml(acc.meta || '4.35% APY')}
+                    </span>
+                  </div>
+
+                  <div class="mt-5 relative z-10">
+                    <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Total Savings Balance</p>
+                    <p class="mt-1 font-mono text-3xl font-bold tracking-tight text-slate-900">
+                      ${formatCurrency(acc.balance, masked)}
+                    </p>
+                    <div class="mt-2 flex items-center gap-3 text-[11px] font-mono">
+                      <span class="text-emerald-700 font-semibold">${masked ? '••••••' : `${usdFormatter.format(unallocated)} unallocated`}</span>
+                      <span class="text-slate-300">•</span>
+                      <span class="text-slate-500">${masked ? '••••••' : `${usdFormatter.format(allocated)} in goals`}</span>
+                    </div>
+                  </div>
+
+                  <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 relative z-10">
+                    <span>FDIC Insured up to $250k</span>
+                    <button
+                      type="button"
+                      data-quick-action="from"
+                      data-account-id="${acc.id}"
+                      class="card-quick-btn text-blue-600 hover:text-blue-800 font-medium inline-flex items-center gap-1 transition-colors"
+                    >
+                      Transfer
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              `;
+            }
+
+            // Credit Card Account Card
+            const limit = acc.creditLimit || 5000;
+            const availableCredit = getAvailableFunds(acc);
+            const utilizationPct = Math.min(100, Math.max(0, Math.round((acc.balance / limit) * 100)));
+            const barColor =
+              utilizationPct >= 75
+                ? 'bg-rose-500'
+                : utilizationPct >= 35
+                ? 'bg-amber-500'
+                : 'bg-indigo-600';
+
+            return `
+              <div data-card-id="${acc.id}" class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-950 via-slate-900 to-slate-900 text-white p-6 shadow-lg shadow-indigo-950/10 border border-indigo-900/60 flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5">
+                <div class="pointer-events-none absolute -right-12 -top-12 w-44 h-44 rounded-full bg-indigo-500/20 blur-2xl"></div>
+
+                <div class="flex items-start justify-between gap-3 relative z-10">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-indigo-500/25 text-indigo-300 border border-indigo-400/25 shrink-0">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                      </svg>
+                    </span>
+                    <div class="min-w-0">
+                      <h2 class="text-base font-semibold text-white truncate">${escapeHtml(acc.name)}</h2>
+                      <p class="text-xs text-indigo-200/70 font-mono">${escapeHtml(acc.number)}</p>
+                    </div>
+                  </div>
+                  <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-500/20 text-indigo-200 border border-indigo-400/25 shrink-0">
+                    ${escapeHtml(acc.meta || 'Credit Card')}
+                  </span>
+                </div>
+
+                <div class="mt-5 relative z-10">
+                  <div class="flex items-baseline justify-between">
+                    <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Current Balance</p>
+                    <span class="text-[11px] font-mono text-indigo-300">${utilizationPct}% utilized</span>
+                  </div>
+                  <p class="mt-1 font-mono text-3xl font-bold tracking-tight text-white">
+                    ${formatCurrency(acc.balance, masked)}
+                  </p>
+
+                  <!-- Credit Utilization Progress Bar -->
+                  <div class="mt-3 w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                    <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${utilizationPct}%"></div>
+                  </div>
+                  <div class="mt-1.5 flex items-center justify-between text-[11px] font-mono text-slate-400">
+                    <span>${masked ? '••••••' : `${usdFormatter.format(availableCredit)} avail`}</span>
+                    <span>${masked ? '••••••' : `${usdFormatter.format(limit)} limit`}</span>
+                  </div>
+                </div>
+
+                <div class="mt-5 pt-4 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400 relative z-10">
+                  <span>No foreign tx fees</span>
+                  <button
+                    type="button"
+                    data-quick-action="pay-card"
+                    data-account-id="${acc.id}"
+                    class="card-quick-btn text-indigo-300 hover:text-white font-semibold inline-flex items-center gap-1 transition-colors"
+                  >
+                    Pay Card
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      // =========================================================================
+      // 6. DYNAMIC TRANSFER DROPDOWNS & SMART PAYMENT CONTEXT
+      // =========================================================================
+      function populateAccountDropdowns(preferredFromId = null, preferredToId = null) {
+        const currentFrom = preferredFromId || els.fromAccount.value || state.accounts[0]?.id;
+        const currentTo = preferredToId || els.toAccount.value;
+
+        const buildOptionLabel = (acc) => {
+          const typeTag =
+            acc.type === 'checking'
+              ? 'Checking'
+              : acc.type === 'savings'
+              ? 'Savings'
+              : 'Credit';
+          return `${acc.name} (${acc.number}) • ${typeTag}`;
+        };
+
+        // Populate From Select
+        els.fromAccount.innerHTML = state.accounts
+          .map((acc) => `<option value="${acc.id}">${escapeHtml(buildOptionLabel(acc))}</option>`)
+          .join('');
+
+        if (getAccountById(currentFrom)) {
+          els.fromAccount.value = currentFrom;
+        }
+
+        const selectedFrom = getAccountById(els.fromAccount.value);
+
+        // Populate To Select (exclude selectedFrom; also disable credit-to-credit)
+        els.toAccount.innerHTML = state.accounts
+          .filter((acc) => acc.id !== selectedFrom?.id)
+          .map((acc) => {
+            const isCreditToCredit = selectedFrom?.type === 'credit' && acc.type === 'credit';
+            return `<option value="${acc.id}" ${isCreditToCredit ? 'disabled' : ''}>${escapeHtml(
+              buildOptionLabel(acc)
+            )}${isCreditToCredit ? ' (Not eligible)' : ''}</option>`;
+          })
+          .join('');
+
+        // Restore valid destination if possible
+        const validToOptions = Array.from(els.toAccount.options).filter((o) => !o.disabled);
+        if (
+          currentTo &&
+          currentTo !== selectedFrom?.id &&
+          validToOptions.some((o) => o.value === currentTo)
+        ) {
+          els.toAccount.value = currentTo;
+        } else if (validToOptions.length > 0) {
+          els.toAccount.value = validToOptions[0].value;
+        }
+
+        updateTransferContextHints();
+      }
+
+      function updateTransferContextHints() {
+        const masked = state.hideBalances;
+        const fromAcc = getAccountById(els.fromAccount.value);
+        const toAcc = getAccountById(els.toAccount.value);
+
+        if (!fromAcc || !toAcc) return;
+
+        // Source availability hint
+        if (fromAcc.type === 'credit') {
+          const availCredit = getAvailableFunds(fromAcc);
+          els.fromAvailableHint.textContent = `Available Credit (Cash Advance): ${formatCurrency(availCredit, masked)}`;
+        } else if (fromAcc.type === 'savings') {
+          const { unallocated } = getSavingsAllocationStats(fromAcc.id);
+          els.fromAvailableHint.textContent = `Available: ${formatCurrency(fromAcc.balance, masked)} (${formatCurrency(unallocated, masked)} unallocated)`;
+        } else {
+          els.fromAvailableHint.textContent = `Available Balance: ${formatCurrency(fromAcc.balance, masked)}`;
+        }
+
+        // Destination context & CTA wording
+        if (toAcc.type === 'credit') {
+          els.toAccountHint.classList.remove('hidden');
+          els.toAccountHint.textContent = `Current Owed Balance: ${formatCurrency(toAcc.balance, masked)}`;
+          els.transferMaxBtn.textContent = 'Pay Full Balance';
+          els.submitTransferLabel.textContent = 'Make Card Payment';
+        } else if (fromAcc.type === 'credit') {
+          els.toAccountHint.classList.add('hidden');
+          els.transferMaxBtn.textContent = 'Max Advance';
+          els.submitTransferLabel.textContent = 'Request Cash Advance';
+        } else {
+          els.toAccountHint.classList.add('hidden');
+          els.transferMaxBtn.textContent = 'Transfer Max';
+          els.submitTransferLabel.textContent = 'Complete Transfer';
+        }
+      }
+
+      function swapAccounts() {
+        const prevFrom = els.fromAccount.value;
+        const prevTo = els.toAccount.value;
+        if (!prevFrom || !prevTo || prevFrom === prevTo) return;
+
+        populateAccountDropdowns(prevTo, prevFrom);
+        swapRotation += 180;
+        els.swapIcon.style.transform = `rotate(${swapRotation}deg)`;
+        clearFormFeedback();
+      }
+
+      // =========================================================================
+      // 7. RENDER TRANSACTIONS & FILTERS
+      // =========================================================================
+      function renderTransactions() {
+        const filter = state.activeFilter;
+
+        const filtered = state.transactions.filter((tx) => {
+          if (filter === 'all') return true;
+          if (filter === 'transfer') return tx.category === 'transfer';
+          return Array.isArray(tx.accountTypes) && tx.accountTypes.includes(filter);
+        });
+
+        els.txCountBadge.textContent = filtered.length;
+
+        if (filtered.length === 0) {
+          els.transactionList.innerHTML = '';
+          els.emptyTransactionsState.classList.remove('hidden');
+          return;
+        }
+
+        els.emptyTransactionsState.classList.add('hidden');
+
+        els.transactionList.innerHTML = filtered
+          .map((tx) => {
+            const isTransfer = tx.category === 'transfer';
+            const isAccountOpened = tx.category === 'account_opened';
+            const isSavingsGoal = tx.category === 'savings_goal';
+            const isCredit = tx.direction === 'in';
+
+            let iconBg = 'bg-blue-50 text-blue-600 border-blue-100';
+            let iconSvg = `
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+              </svg>`;
+            let amountClass = 'text-slate-900';
+            let amountPrefix = '';
+
+            if (isSavingsGoal) {
+              iconBg = 'bg-emerald-50 text-emerald-600 border-emerald-200/80';
+              iconSvg = `
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>`;
+              amountClass = tx.direction === 'out' ? 'text-amber-700' : 'text-emerald-600';
+              amountPrefix = tx.direction === 'out' ? '-' : '+';
+            } else if (isAccountOpened) {
+              iconBg = 'bg-indigo-50 text-indigo-600 border-indigo-100';
+              iconSvg = `
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                </svg>`;
+              amountClass = 'text-indigo-600';
+              amountPrefix = tx.amount > 0 ? '+' : '';
+            } else if (!isTransfer && isCredit) {
+              iconBg = 'bg-emerald-50 text-emerald-600 border-emerald-100';
+              iconSvg = `
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+                </svg>`;
+              amountClass = 'text-emerald-600';
+              amountPrefix = '+';
+            } else if (!isTransfer && !isCredit) {
+              iconBg = 'bg-slate-100 text-slate-600 border-slate-200/70';
+              iconSvg = `
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                </svg>`;
+              amountClass = 'text-slate-900';
+              amountPrefix = '-';
+            }
+
+            // Account Tag Pill
+            let accountTag = '';
+            if (isTransfer) {
+              const fromAcc = getAccountById(tx.fromId);
+              const toAcc = getAccountById(tx.toId);
+              const fromName = fromAcc ? fromAcc.name : 'Account';
+              const toName = toAcc ? toAcc.name : 'Account';
+              accountTag = `${fromName} → ${toName}`;
+            } else {
+              const acc = getAccountById(tx.accountId);
+              accountTag = acc ? `${acc.name} (${acc.number})` : 'Savings Goal';
+            }
+
+            const formattedAmount = state.hideBalances
+              ? '••••••'
+              : `${amountPrefix}${usdFormatter.format(tx.amount)}`;
+
+            const highlightClass = tx.isNew ? 'bg-blue-50/60 rounded-xl px-2.5' : 'px-1';
+
+            return `
+              <div class="py-3.5 flex items-center justify-between gap-3 transition-colors duration-500 hover:bg-slate-50/90 rounded-xl ${highlightClass}">
+                <div class="flex items-center gap-3.5 min-w-0">
+                  <div class="w-10 h-10 rounded-xl border ${iconBg} flex items-center justify-center shrink-0">
+                    ${iconSvg}
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(tx.title)}</p>
+                    <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5 text-xs text-slate-500">
+                      <span>${formatTimestamp(tx.timestamp)}</span>
+                      <span class="text-slate-300">•</span>
+                      <span class="font-medium text-slate-600">${escapeHtml(accountTag)}</span>
+                      ${tx.memo ? `<span class="text-slate-300">•</span><span class="truncate max-w-[160px] sm:max-w-[200px] italic text-slate-400">"${escapeHtml(tx.memo)}"</span>` : ''}
+                    </div>
+                  </div>
+                </div>
+                <div class="text-right shrink-0">
+                  <p class="font-mono text-sm font-bold ${amountClass}">${formattedAmount}</p>
+                  <span class="inline-block text-[11px] font-medium text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded mt-0.5">
+                    ${escapeHtml(tx.status)}
+                  </span>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function renderFilterButtons() {
+        document.querySelectorAll('.filter-btn').forEach((btn) => {
+          const isActive = btn.dataset.filter === state.activeFilter;
+          if (isActive) {
+            btn.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
+            btn.classList.remove('text-slate-600');
+          } else {
+            btn.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
+            btn.classList.add('text-slate-600');
+          }
+        });
+      }
+
+      // =========================================================================
+      // 8. RENDER SAVING GOALS WIDGET
+      // =========================================================================
+      function renderSavingGoals() {
+        const masked = state.hideBalances;
+        const savingsAccounts = getSavingsAccounts();
+        const activeSource = getActiveGoalSourceAccount();
+
+        // Populate funding source dropdown
+        if (savingsAccounts.length === 0) {
+          els.goalSourceAccount.innerHTML = '<option value="">No Savings Account</option>';
+          els.goalTotalSavingsDisplay.textContent = formatCurrency(0, masked);
+          els.goalAllocatedDisplay.textContent = formatCurrency(0, masked);
+          els.goalUnallocatedDisplay.textContent = formatCurrency(0, masked);
+        } else {
+          els.goalSourceAccount.innerHTML = savingsAccounts
+            .map((acc) => `<option value="${acc.id}">${escapeHtml(acc.name)} (${acc.number})</option>`)
+            .join('');
+          els.goalSourceAccount.value = activeSource.id;
+
+          const stats = getSavingsAllocationStats(activeSource.id);
+          els.goalTotalSavingsDisplay.textContent = formatCurrency(stats.totalSavings, masked);
+          els.goalAllocatedDisplay.textContent = formatCurrency(stats.allocated, masked);
+          els.goalUnallocatedDisplay.textContent = formatCurrency(stats.unallocated, masked);
+        }
+
+        const sourceGoals = activeSource
+          ? state.savingGoals.filter((g) => (g.sourceAccountId || 'sav-1') === activeSource.id)
+          : state.savingGoals;
+
+        if (sourceGoals.length === 0) {
+          els.savingGoalsList.innerHTML = '';
+          els.emptyGoalsState.classList.remove('hidden');
+          return;
+        }
+
+        els.emptyGoalsState.classList.add('hidden');
+        const { unallocated } = activeSource
+          ? getSavingsAllocationStats(activeSource.id)
+          : { unallocated: 0 };
+
+        els.savingGoalsList.innerHTML = sourceGoals
+          .map((goal) => {
+            const pct = Math.min(100, Math.max(0, Math.round((goal.savedAmount / goal.targetAmount) * 100)));
+            const isCompleted = goal.savedAmount >= goal.targetAmount;
+            const remaining = roundCents(Math.max(0, goal.targetAmount - goal.savedAmount));
+            const barColor = isCompleted ? 'bg-emerald-500' : 'bg-blue-600';
+
+            return `
+              <div data-goal-id="${goal.id}" class="rounded-xl border ${isCompleted ? 'border-emerald-200 bg-emerald-50/30' : 'border-slate-200/90 bg-white'} p-4 transition-all duration-200 hover:border-slate-300">
+                <!-- Top Row: Title, Badge & Delete -->
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <h3 class="text-sm font-bold text-slate-900 truncate">${escapeHtml(goal.title)}</h3>
+                      ${
+                        isCompleted
+                          ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Goal Reached!</span>'
+                          : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-slate-100 text-slate-600">${pct}%</span>`
+                      }
+                    </div>
+                    <p class="text-xs font-mono text-slate-500 mt-1">
+                      <span class="font-bold text-slate-800">${formatCurrency(goal.savedAmount, masked)}</span>
+                      <span>of ${formatCurrency(goal.targetAmount, masked)}</span>
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    data-goal-action="delete"
+                    data-goal-id="${goal.id}"
+                    title="Delete goal and return funds to unallocated savings"
+                    class="goal-action-btn p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors shrink-0"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                  </button>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="mt-2.5 w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                  <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                </div>
+
+                <div class="mt-1.5 flex items-center justify-between text-[11px] text-slate-500">
+                  <span>${isCompleted ? 'Target achieved' : `${masked ? '••••••' : usdFormatter.format(remaining)} left to save`}</span>
+                  ${
+                    goal.savedAmount > 0
+                      ? `<button type="button" data-goal-action="release" data-goal-id="${goal.id}" class="goal-action-btn text-slate-500 hover:text-amber-700 font-medium underline decoration-slate-300 underline-offset-2 transition-colors">Release funds</button>`
+                      : ''
+                  }
+                </div>
+
+                <!-- Quick Disperse Controls -->
+                <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    data-goal-action="disperse-preset"
+                    data-amount="50"
+                    data-goal-id="${goal.id}"
+                    ${unallocated <= 0 ? 'disabled' : ''}
+                    class="goal-action-btn px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-200 hover:text-emerald-700 disabled:opacity-40 disabled:pointer-events-none text-[11px] font-mono font-semibold text-slate-700 transition-colors"
+                  >
+                    +$50
+                  </button>
+                  <button
+                    type="button"
+                    data-goal-action="disperse-preset"
+                    data-amount="100"
+                    data-goal-id="${goal.id}"
+                    ${unallocated <= 0 ? 'disabled' : ''}
+                    class="goal-action-btn px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-200 hover:text-emerald-700 disabled:opacity-40 disabled:pointer-events-none text-[11px] font-mono font-semibold text-slate-700 transition-colors"
+                  >
+                    +$100
+                  </button>
+                  <button
+                    type="button"
+                    data-goal-action="disperse-preset"
+                    data-amount="250"
+                    data-goal-id="${goal.id}"
+                    ${unallocated <= 0 ? 'disabled' : ''}
+                    class="goal-action-btn px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-200 hover:text-emerald-700 disabled:opacity-40 disabled:pointer-events-none text-[11px] font-mono font-semibold text-slate-700 transition-colors"
+                  >
+                    +$250
+                  </button>
+
+                  <!-- Custom Disperse Input -->
+                  <div class="flex-1 min-w-[125px] flex items-center gap-1 ml-auto">
+                    <div class="relative flex-1">
+                      <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-2 text-slate-400 font-mono text-xs">$</span>
+                      <input
+                        type="number"
+                        inputmode="decimal"
+                        step="0.01"
+                        min="0.01"
+                        placeholder="0.00"
+                        data-custom-input-for="${goal.id}"
+                        class="w-full rounded-lg border border-slate-300 bg-white pl-5 pr-1.5 py-1 font-mono text-xs font-semibold text-slate-900 placeholder:text-slate-300 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500/30"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      data-goal-action="disperse-custom"
+                      data-goal-id="${goal.id}"
+                      class="goal-action-btn px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-emerald-600 text-white text-[11px] font-semibold transition-colors shrink-0"
+                    >
+                      Disperse
+                    </button>
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function renderAll(preserveDropdowns = true) {
+        const prevFrom = preserveDropdowns ? els.fromAccount.value : null;
+        const prevTo = preserveDropdowns ? els.toAccount.value : null;
+
+        renderHeaderSummary();
+        renderAccountCards();
+        populateAccountDropdowns(prevFrom, prevTo);
+        renderFilterButtons();
+        renderTransactions();
+        renderSavingGoals();
+      }
+
+      // =========================================================================
+      // 9. SAVING GOALS ACTIONS (CREATE, DISPERSE, RELEASE, DELETE)
+      // =========================================================================
+      function openNewGoalModal() {
+        const activeSource = getActiveGoalSourceAccount();
+        if (!activeSource) {
+          showGoalsFeedback('error', 'Please open a Savings account first before creating saving goals.');
+          return;
+        }
+
+        const { unallocated } = getSavingsAllocationStats(activeSource.id);
+        els.goalTitleInput.value = '';
+        els.goalTargetInput.value = '';
+        els.goalInitialDisperseInput.value = '0.00';
+        els.goalModalUnallocatedHint.textContent = `${usdFormatter.format(unallocated)} avail in ${activeSource.name}`;
+        els.goalModalFeedback.classList.add('hidden');
+
+        els.newGoalModal.classList.remove('hidden');
+        els.newGoalModal.classList.add('flex');
+        setTimeout(() => els.goalTitleInput.focus(), 50);
+      }
+
+      function closeNewGoalModal() {
+        els.newGoalModal.classList.add('hidden');
+        els.newGoalModal.classList.remove('flex');
+        els.goalModalFeedback.classList.add('hidden');
+      }
+
+      function handleCreateNewGoal(event) {
+        event.preventDefault();
+        els.goalModalFeedback.classList.add('hidden');
+
+        const activeSource = getActiveGoalSourceAccount();
+        if (!activeSource) {
+          els.goalModalFeedback.textContent = 'No funding savings account available.';
+          els.goalModalFeedback.classList.remove('hidden');
+          return;
+        }
+
+        const title = els.goalTitleInput.value.trim();
+        const rawTarget = parseFloat(els.goalTargetInput.value);
+        const rawInitial = parseFloat(els.goalInitialDisperseInput.value);
+
+        if (!title) {
+          els.goalModalFeedback.textContent = 'Please enter a title for your saving goal.';
+          els.goalModalFeedback.classList.remove('hidden');
+          els.goalTitleInput.focus();
+          return;
+        }
+
+        if (isNaN(rawTarget) || rawTarget <= 0) {
+          els.goalModalFeedback.textContent = 'Please enter a valid target amount greater than $0.00.';
+          els.goalModalFeedback.classList.remove('hidden');
+          els.goalTargetInput.focus();
+          return;
+        }
+
+        const targetAmount = roundCents(rawTarget);
+        const initialDisperse = isNaN(rawInitial) || rawInitial < 0 ? 0 : roundCents(rawInitial);
+        const { unallocated } = getSavingsAllocationStats(activeSource.id);
+
+        if (initialDisperse > unallocated) {
+          els.goalModalFeedback.textContent = `Initial allocation cannot exceed your unallocated savings of ${usdFormatter.format(unallocated)}.`;
+          els.goalModalFeedback.classList.remove('hidden');
+          els.goalInitialDisperseInput.focus();
+          return;
+        }
+
+        const newGoal = {
+          id: `goal-${Date.now()}`,
+          title,
+          targetAmount,
+          savedAmount: initialDisperse,
+          sourceAccountId: activeSource.id,
+          createdAt: Date.now()
+        };
+
+        state.savingGoals.unshift(newGoal);
+
+        if (initialDisperse > 0) {
+          state.transactions.forEach((t) => delete t.isNew);
+          state.transactions.unshift({
+            id: `tx-${Date.now()}`,
+            category: 'savings_goal',
+            accountId: activeSource.id,
+            accountTypes: ['savings'],
+            title: `Goal Allocation: ${title}`,
+            memo: `Dispersed from ${activeSource.name}`,
+            amount: initialDisperse,
+            direction: 'in',
+            timestamp: Date.now(),
+            status: 'Allocated',
+            isNew: true
+          });
+        }
+
+        saveState();
+        closeNewGoalModal();
+        clearGoalsFeedback();
+        renderAll(true);
+
+        showToast(
+          'Saving Goal Created',
+          `"${title}" (${usdFormatter.format(targetAmount)} target)`
+        );
+      }
+
+      function disperseFundsToGoal(goalId, rawAmount) {
+        clearGoalsFeedback();
+        const goal = state.savingGoals.find((g) => g.id === goalId);
+        if (!goal) return;
+
+        const sourceAcc = getAccountById(goal.sourceAccountId || state.selectedGoalSourceId);
+        if (!sourceAcc) {
+          showGoalsFeedback('error', 'Source savings account not found.');
+          return;
+        }
+
+        if (isNaN(rawAmount) || rawAmount <= 0) {
+          showGoalsFeedback('error', 'Please enter a valid positive dollar amount to disperse.');
+          return;
+        }
+
+        const amount = roundCents(rawAmount);
+        const { unallocated } = getSavingsAllocationStats(sourceAcc.id);
+
+        if (unallocated <= 0) {
+          showGoalsFeedback(
+            'error',
+            `All funds in ${sourceAcc.name} are already allocated. Transfer more money into savings to disperse.`
+          );
+          return;
+        }
+
+        if (amount > unallocated) {
+          showGoalsFeedback(
+            'error',
+            `Only ${usdFormatter.format(unallocated)} in unallocated savings is available in ${sourceAcc.name}.`
+          );
+          return;
+        }
+
+        goal.savedAmount = roundCents(goal.savedAmount + amount);
+
+        state.transactions.forEach((t) => delete t.isNew);
+        const tx = {
+          id: `tx-${Date.now()}`,
+          category: 'savings_goal',
+          accountId: sourceAcc.id,
+          accountTypes: ['savings'],
+          title: `Goal Allocation: ${goal.title}`,
+          memo: `Dispersed from ${sourceAcc.name}`,
+          amount,
+          direction: 'in',
+          timestamp: Date.now(),
+          status: 'Allocated',
+          isNew: true
+        };
+        state.transactions.unshift(tx);
+
+        saveState();
+        renderAll(true);
+
+        const reachedMsg =
+          goal.savedAmount >= goal.targetAmount
+            ? ` Congratulations — "${goal.title}" reached 100%!`
+            : '';
+        showGoalsFeedback(
+          'success',
+          `Dispersed ${usdFormatter.format(amount)} toward "${goal.title}".${reachedMsg}`
+        );
+        showToast(
+          goal.savedAmount >= goal.targetAmount ? 'Saving Goal Reached!' : 'Funds Dispersed to Goal',
+          `${usdFormatter.format(amount)} → ${goal.title}`
+        );
+
+        setTimeout(() => {
+          delete tx.isNew;
+          renderTransactions();
+        }, 2500);
+      }
+
+      function releaseFundsFromGoal(goalId) {
+        clearGoalsFeedback();
+        const goal = state.savingGoals.find((g) => g.id === goalId);
+        if (!goal || goal.savedAmount <= 0) return;
+
+        const sourceAcc = getAccountById(goal.sourceAccountId || state.selectedGoalSourceId);
+        const releasedAmount = roundCents(goal.savedAmount);
+        goal.savedAmount = 0;
+
+        if (sourceAcc) {
+          state.transactions.forEach((t) => delete t.isNew);
+          state.transactions.unshift({
+            id: `tx-${Date.now()}`,
+            category: 'savings_goal',
+            accountId: sourceAcc.id,
+            accountTypes: ['savings'],
+            title: `Goal Funds Released: ${goal.title}`,
+            memo: `Returned to unallocated ${sourceAcc.name}`,
+            amount: releasedAmount,
+            direction: 'out',
+            timestamp: Date.now(),
+            status: 'Released',
+            isNew: true
+          });
+        }
+
+        saveState();
+        renderAll(true);
+        showGoalsFeedback(
+          'success',
+          `Released ${usdFormatter.format(releasedAmount)} from "${goal.title}" back to unallocated savings.`
+        );
+        showToast('Goal Funds Released', `${usdFormatter.format(releasedAmount)} returned to available savings.`);
+      }
+
+      function deleteSavingGoal(goalId) {
+        clearGoalsFeedback();
+        const idx = state.savingGoals.findIndex((g) => g.id === goalId);
+        if (idx === -1) return;
+
+        const removed = state.savingGoals[idx];
+        state.savingGoals.splice(idx, 1);
+
+        saveState();
+        renderAll(true);
+        showToast(
+          'Saving Goal Removed',
+          removed.savedAmount > 0
+            ? `"${removed.title}" removed; ${usdFormatter.format(removed.savedAmount)} returned to unallocated savings.`
+            : `"${removed.title}" removed.`
+        );
+      }
+
+      // =========================================================================
+      // 10. TRANSFER & CARD PAYMENT EXECUTION
+      // =========================================================================
+      function handleTransferSubmit(event) {
+        event.preventDefault();
+        clearFormFeedback();
+
+        const fromAcc = getAccountById(els.fromAccount.value);
+        const toAcc = getAccountById(els.toAccount.value);
+        const rawAmount = parseFloat(els.transferAmount.value);
+        const memo = els.transferMemo.value.trim();
+
+        if (!fromAcc || !toAcc || fromAcc.id === toAcc.id) {
+          showFormFeedback('error', 'Please select two distinct accounts.');
+          return;
+        }
+
+        if (fromAcc.type === 'credit' && toAcc.type === 'credit') {
+          showFormFeedback('error', 'Balance transfers directly between two credit cards are not supported.');
+          return;
+        }
+
+        if (isNaN(rawAmount) || rawAmount <= 0) {
+          showFormFeedback('error', 'Please enter a valid amount greater than $0.00.');
+          els.transferAmount.focus();
+          return;
+        }
+
+        const amount = roundCents(rawAmount);
+        if (amount < 0.01) {
+          showFormFeedback('error', 'Minimum transaction amount is $0.01.');
+          els.transferAmount.focus();
+          return;
+        }
+
+        // Case A: Paying a Credit Card FROM Checking or Savings
+        if (fromAcc.type !== 'credit' && toAcc.type === 'credit') {
+          if (amount > fromAcc.balance) {
+            showFormFeedback(
+              'error',
+              `Insufficient funds in ${fromAcc.name}. Available balance is ${usdFormatter.format(fromAcc.balance)}.`
+            );
+            els.transferAmount.focus();
+            return;
+          }
+          if (toAcc.balance <= 0) {
+            showFormFeedback('error', `${toAcc.name} currently has a $0.00 balance.`);
+            return;
+          }
+          if (amount > toAcc.balance) {
+            showFormFeedback(
+              'error',
+              `Payment exceeds current owed balance of ${usdFormatter.format(toAcc.balance)} on ${toAcc.name}.`
+            );
+            els.transferAmount.focus();
+            return;
+          }
+
+          fromAcc.balance = roundCents(fromAcc.balance - amount);
+          toAcc.balance = roundCents(toAcc.balance - amount);
+        }
+        // Case B: Cash Advance FROM Credit Card TO Checking or Savings
+        else if (fromAcc.type === 'credit' && toAcc.type !== 'credit') {
+          const availCredit = getAvailableFunds(fromAcc);
+          if (amount > availCredit) {
+            showFormFeedback(
+              'error',
+              `Amount exceeds available credit of ${usdFormatter.format(availCredit)} on ${fromAcc.name}.`
+            );
+            els.transferAmount.focus();
+            return;
+          }
+
+          fromAcc.balance = roundCents(fromAcc.balance + amount);
+          toAcc.balance = roundCents(toAcc.balance + amount);
+        }
+        // Case C: Standard Deposit Account Transfer (Checking <-> Savings)
+        else {
+          if (amount > fromAcc.balance) {
+            showFormFeedback(
+              'error',
+              `Insufficient funds in ${fromAcc.name}. Available balance is ${usdFormatter.format(fromAcc.balance)}.`
+            );
+            els.transferAmount.focus();
+            return;
+          }
+
+          fromAcc.balance = roundCents(fromAcc.balance - amount);
+          toAcc.balance = roundCents(toAcc.balance + amount);
+        }
+
+        // Clear any previous isNew flags
+        state.transactions.forEach((t) => {
+          delete t.isNew;
+        });
+
+        const isCardPayment = toAcc.type === 'credit';
+        const isCashAdvance = fromAcc.type === 'credit';
+        const txTitle = isCardPayment
+          ? `Card Payment: ${fromAcc.name} → ${toAcc.name}`
+          : isCashAdvance
+          ? `Cash Advance: ${fromAcc.name} → ${toAcc.name}`
+          : `Transfer: ${fromAcc.name} → ${toAcc.name}`;
+
+        const defaultMemo = isCardPayment
+          ? 'Credit card payment'
+          : isCashAdvance
+          ? 'Credit line cash advance'
+          : `Internal transfer to ${toAcc.name}`;
+
+        const newTransaction = {
+          id: `tx-${Date.now()}`,
+          category: 'transfer',
+          fromId: fromAcc.id,
+          toId: toAcc.id,
+          accountTypes: Array.from(new Set([fromAcc.type, toAcc.type])),
+          title: txTitle,
+          memo: memo || defaultMemo,
+          amount,
+          timestamp: Date.now(),
+          status: 'Completed',
+          isNew: true
+        };
+
+        state.transactions.unshift(newTransaction);
+        saveState();
+
+        els.transferAmount.value = '';
+        els.transferMemo.value = '';
+        renderAll(true);
+
+        pulseAccountCard(fromAcc.id);
+        pulseAccountCard(toAcc.id);
+
+        const successVerb = isCardPayment ? 'Paid' : 'Transferred';
+        showFormFeedback(
+          'success',
+          `${successVerb} ${usdFormatter.format(amount)} from ${fromAcc.name} to ${toAcc.name}.`
+        );
+        showToast(
+          isCardPayment ? 'Card Payment Sent' : 'Transfer Completed',
+          `${usdFormatter.format(amount)} • ${fromAcc.name} → ${toAcc.name}`
+        );
+
+        setTimeout(() => {
+          delete newTransaction.isNew;
+          renderTransactions();
+        }, 2500);
+      }
+
+      // =========================================================================
+      // 11. OPEN NEW ACCOUNT MODAL LOGIC
+      // =========================================================================
+      const ACCOUNT_TYPE_DEFAULTS = {
+        checking: {
+          nickname: 'Secondary Checking',
+          meta: 'No monthly fee'
+        },
+        savings: {
+          nickname: 'Vacation Savings',
+          meta: '4.35% APY'
+        },
+        credit: {
+          nickname: 'Nova Platinum Card',
+          meta: '1.5% Cash Back'
+        }
+      };
+
+      function selectModalAccountType(type) {
+        selectedNewAccountType = type;
+        els.modalFeedback.classList.add('hidden');
+
+        document.querySelectorAll('.account-type-option').forEach((btn) => {
+          const isSelected = btn.dataset.accountType === type;
+          if (isSelected) {
+            btn.classList.add('border-blue-600', 'bg-blue-50/60');
+            btn.classList.remove('border-slate-200', 'bg-white');
+          } else {
+            btn.classList.remove('border-blue-600', 'bg-blue-50/60');
+            btn.classList.add('border-slate-200', 'bg-white');
+          }
+        });
+
+        els.newAccountName.value = ACCOUNT_TYPE_DEFAULTS[type].nickname;
+
+        if (type === 'credit') {
+          els.initialDepositGroup.classList.add('hidden');
+          els.creditLimitGroup.classList.remove('hidden');
+        } else {
+          els.creditLimitGroup.classList.add('hidden');
+          els.initialDepositGroup.classList.remove('hidden');
+          els.initialDepositInput.value = '0.00';
+        }
+      }
+
+      function openNewAccountModal() {
+        selectModalAccountType('checking');
+        els.newAccountModal.classList.remove('hidden');
+        els.newAccountModal.classList.add('flex');
+        setTimeout(() => els.newAccountName.focus(), 50);
+      }
+
+      function closeNewAccountModal() {
+        els.newAccountModal.classList.add('hidden');
+        els.newAccountModal.classList.remove('flex');
+        els.modalFeedback.classList.add('hidden');
+      }
+
+      function handleCreateNewAccount(event) {
+        event.preventDefault();
+        els.modalFeedback.classList.add('hidden');
+
+        const nickname = els.newAccountName.value.trim();
+        if (!nickname) {
+          els.modalFeedback.textContent = 'Please enter a nickname for your new account.';
+          els.modalFeedback.classList.remove('hidden');
+          els.newAccountName.focus();
+          return;
+        }
+
+        const newId = `${selectedNewAccountType}-${Date.now()}`;
+        const maskedNumber = generateMaskedNumber();
+        const meta = ACCOUNT_TYPE_DEFAULTS[selectedNewAccountType].meta;
+
+        let newAccount;
+        let openingAmount = 0;
+
+        if (selectedNewAccountType === 'credit') {
+          const creditLimit = parseFloat(els.creditLimitSelect.value) || 5000;
+          newAccount = {
+            id: newId,
+            type: 'credit',
+            name: nickname,
+            number: maskedNumber,
+            balance: 0.00,
+            creditLimit,
+            meta
+          };
+        } else {
+          const rawDeposit = parseFloat(els.initialDepositInput.value);
+          const deposit = isNaN(rawDeposit) ? 0 : roundCents(rawDeposit);
+
+          if (deposit < 0 || deposit > 10000) {
+            els.modalFeedback.textContent = 'Initial deposit must be between $0.00 and $10,000.00.';
+            els.modalFeedback.classList.remove('hidden');
+            els.initialDepositInput.focus();
+            return;
+          }
+
+          openingAmount = deposit;
+          newAccount = {
+            id: newId,
+            type: selectedNewAccountType,
+            name: nickname,
+            number: maskedNumber,
+            balance: deposit,
+            meta
+          };
+        }
+
+        state.accounts.push(newAccount);
+
+        // Clear any previous isNew flags
+        state.transactions.forEach((t) => {
+          delete t.isNew;
+        });
+
+        const openedTx = {
+          id: `tx-${Date.now()}`,
+          category: 'account_opened',
+          accountId: newId,
+          accountTypes: [selectedNewAccountType],
+          title: `Account Opened: ${nickname}`,
+          memo:
+            selectedNewAccountType === 'credit'
+              ? `Approved credit line of ${usdFormatter.format(newAccount.creditLimit)}`
+              : openingAmount > 0
+              ? 'Initial opening deposit'
+              : 'New account activated',
+          amount: openingAmount,
+          direction: 'in',
+          timestamp: Date.now(),
+          status: 'Active',
+          isNew: true
+        };
+
+        state.transactions.unshift(openedTx);
+        saveState();
+
+        closeNewAccountModal();
+        renderAll(true);
+
+        // Scroll smoothly to the newly added card and pulse it
+        const newCard = document.querySelector(`[data-card-id="${newId}"]`);
+        if (newCard) {
+          newCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          pulseAccountCard(newId);
+        }
+
+        showToast('New Account Opened', `${nickname} (${maskedNumber}) is ready to use.`);
+
+        setTimeout(() => {
+          delete openedTx.isNew;
+          renderTransactions();
+        }, 2500);
+      }
+
+      // =========================================================================
+      // 12. EVENT LISTENERS
+      // =========================================================================
+      els.fromAccount.addEventListener('change', () => {
+        clearFormFeedback();
+        populateAccountDropdowns(els.fromAccount.value, els.toAccount.value);
+      });
+
+      els.toAccount.addEventListener('change', () => {
+        clearFormFeedback();
+        updateTransferContextHints();
+      });
+
+      els.swapAccountsBtn.addEventListener('click', swapAccounts);
+      els.transferForm.addEventListener('submit', handleTransferSubmit);
+
+      els.transferAmount.addEventListener('input', () => {
+        if (!els.formFeedback.classList.contains('hidden')) {
+          clearFormFeedback();
+        }
+      });
+
+      // Quick-amount preset buttons (+50, +100, +250, +500)
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const addValue = parseFloat(btn.dataset.preset);
+          const current = parseFloat(els.transferAmount.value) || 0;
+          const next = roundCents(current + addValue);
+          els.transferAmount.value = next.toFixed(2);
+          clearFormFeedback();
+          els.transferAmount.focus();
+        });
+      });
+
+      // Smart Max / Pay Full Balance shortcut button
+      els.transferMaxBtn.addEventListener('click', () => {
+        const fromAcc = getAccountById(els.fromAccount.value);
+        const toAcc = getAccountById(els.toAccount.value);
+        if (!fromAcc || !toAcc) return;
+
+        let maxVal = getAvailableFunds(fromAcc);
+        if (toAcc.type === 'credit') {
+          maxVal = Math.min(maxVal, toAcc.balance);
+        }
+
+        els.transferAmount.value = roundCents(maxVal).toFixed(2);
+        clearFormFeedback();
+        els.transferAmount.focus();
+      });
+
+      // Delegated quick-action clicks on dynamic Account Cards ("Transfer" / "Pay Card")
+      els.accountsGrid.addEventListener('click', (event) => {
+        const btn = event.target.closest('.card-quick-btn');
+        if (!btn) return;
+
+        const action = btn.dataset.quickAction;
+        const accountId = btn.dataset.accountId;
+
+        if (action === 'pay-card') {
+          const defaultSource =
+            state.accounts.find((a) => a.type === 'checking') ||
+            state.accounts.find((a) => a.type !== 'credit');
+          if (defaultSource) {
+            populateAccountDropdowns(defaultSource.id, accountId);
+          }
+        } else {
+          populateAccountDropdowns(accountId, null);
+        }
+
+        clearFormFeedback();
+        els.transferAmount.focus();
+        els.transferForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      // Saving Goals Event Listeners
+      els.openNewGoalModalBtn.addEventListener('click', openNewGoalModal);
+      els.emptyCreateGoalBtn.addEventListener('click', openNewGoalModal);
+      els.closeGoalModalBtn.addEventListener('click', closeNewGoalModal);
+      els.cancelGoalModalBtn.addEventListener('click', closeNewGoalModal);
+      els.goalModalBackdrop.addEventListener('click', closeNewGoalModal);
+      els.newGoalForm.addEventListener('submit', handleCreateNewGoal);
+
+      document.querySelectorAll('.goal-suggestion-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          els.goalTitleInput.value = btn.dataset.goalSuggestion;
+          els.goalTargetInput.focus();
+        });
+      });
+
+      els.goalSourceAccount.addEventListener('change', () => {
+        state.selectedGoalSourceId = els.goalSourceAccount.value;
+        saveState();
+        clearGoalsFeedback();
+        renderSavingGoals();
+      });
+
+      els.savingGoalsList.addEventListener('click', (event) => {
+        const btn = event.target.closest('.goal-action-btn');
+        if (!btn) return;
+
+        const action = btn.dataset.goalAction;
+        const goalId = btn.dataset.goalId;
+
+        if (action === 'disperse-preset') {
+          const amount = parseFloat(btn.dataset.amount);
+          disperseFundsToGoal(goalId, amount);
+        } else if (action === 'disperse-custom') {
+          const input = els.savingGoalsList.querySelector(`[data-custom-input-for="${goalId}"]`);
+          const val = input ? parseFloat(input.value) : NaN;
+          disperseFundsToGoal(goalId, val);
+        } else if (action === 'release') {
+          releaseFundsFromGoal(goalId);
+        } else if (action === 'delete') {
+          deleteSavingGoal(goalId);
+        }
+      });
+
+      // Balance Privacy Toggle
+      els.togglePrivacyBtn.addEventListener('click', () => {
+        state.hideBalances = !state.hideBalances;
+        saveState();
+        renderAll(true);
+      });
+
+      // Transaction Filter Tabs
+      document.querySelectorAll('.filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeFilter = btn.dataset.filter;
+          saveState();
+          renderFilterButtons();
+          renderTransactions();
+        });
+      });
+
+      // Reset Demo Data
+      els.resetDemoBtn.addEventListener('click', () => {
+        state = getInitialDemoState();
+        saveState();
+        els.transferAmount.value = '';
+        els.transferMemo.value = '';
+        clearFormFeedback();
+        clearGoalsFeedback();
+        renderAll(false);
+        showToast('Demo Data Restored', 'Accounts, saving goals, and ledger reset to defaults.');
+      });
+
+      // Account Modal Event Listeners
+      els.openNewAccountBtn.addEventListener('click', openNewAccountModal);
+      els.closeModalBtn.addEventListener('click', closeNewAccountModal);
+      els.cancelModalBtn.addEventListener('click', closeNewAccountModal);
+      els.modalBackdrop.addEventListener('click', closeNewAccountModal);
+      els.newAccountForm.addEventListener('submit', handleCreateNewAccount);
+
+      document.querySelectorAll('.account-type-option').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectModalAccountType(btn.dataset.accountType);
+        });
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+          if (!els.newAccountModal.classList.contains('hidden')) {
+            closeNewAccountModal();
+          }
+          if (!els.newGoalModal.classList.contains('hidden')) {
+            closeNewGoalModal();
+          }
+        }
+      });
+
+      // Initial render on load
+      renderAll(false);
+    })();
+  </script>
+</body>
+</html>

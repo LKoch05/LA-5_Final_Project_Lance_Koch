@@ -1,0 +1,2 @@
+# AI Use Note
+For this project, LA-5: Final Project, generative AI through Google Gemini was used to generate the code for the NovaBank application. This includes, but is not limited to the website / application's functionality, visual, code, etc.
